@@ -1,0 +1,73 @@
+services:
+  frontend:
+    build: ./frontend
+    ports:
+      - "8501:8501"
+    depends_on:
+      - backend
+    volumes:
+      - ./frontend:/app
+    environment:
+      - BACKEND_URL=http://backend:5000
+    networks:
+      - app-net
+
+  backend:
+    build: ./backend
+    ports:
+      - "5000:5000"
+    depends_on:
+      - chromadb
+      - sqlite
+      - ollama
+    restart: on-failure
+    volumes:
+      - ./backend:/app
+      - ./data:/data
+    environment:
+      - CHROMADB_HOST=chromadb  # match what your Python reads
+      - CHROMADB_PORT=8000
+      - SQLITE_PATH=/data/sample.db
+      - OLLAMA_URL=http://ollama:11434
+    networks:
+      - app-net
+
+  chromadb:
+    image: chromadb/chroma:1.0.8.dev14
+    ports:
+      - "8000:8000"
+    volumes:
+      - chroma_data:/chroma/chroma
+    restart: on-failure
+    networks:
+      - app-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  sqlite:
+    image: keinos/sqlite3:latest
+    volumes:
+      - sqlite_data:/data
+    networks:
+      - app-net
+
+  ollama:
+    build:
+      context: ./ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - /c/Users/naveenprasadraju.veg/.ollama:/root/.ollama
+    networks:
+      - app-net
+
+volumes:
+  chroma_data:
+  sqlite_data:
+
+networks:
+  app-net:
+    driver: bridge

@@ -1,0 +1,10 @@
+flask>=2.2.3
+flask-cors>=3.0.10
+chromadb>=0.4.6
+langchain>=0.0.267
+langchain-community>=0.0.13
+langchain-openai>=0.0.3
+sqlglot>=11.4.1
+sqlalchemy>=2.0.0
+pytest>=7.3.1
+langchain-ollama>=0.0.1
