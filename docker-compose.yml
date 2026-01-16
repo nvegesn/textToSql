@@ -60,13 +60,21 @@ services:
     ports:
       - "11434:11434"
     volumes:
-      - /c/Users/naveenprasadraju.veg/.ollama:/root/.ollama
+      - ollama_data:/root/.ollama
     networks:
       - app-net
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
 
 volumes:
   chroma_data:
   sqlite_data:
+  ollama_data:
 
 networks:
   app-net:
